@@ -1,1 +1,455 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Prompt Generator - Создайте идеальный промпт для вашего сайта</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
 
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 40px 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            text-align: center;
+            color: white;
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .subtitle {
+            text-align: center;
+            color: rgba(255,255,255,0.9);
+            font-size: 1.1rem;
+            margin-bottom: 40px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            margin-bottom: 30px;
+        }
+
+        .input-section label {
+            display: block;
+            font-size: 1.3rem;
+            color: #333;
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+
+        textarea {
+            width: 100%;
+            min-height: 150px;
+            padding: 20px;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            font-size: 1rem;
+            resize: vertical;
+            transition: border-color 0.3s, box-shadow 0.3s;
+            font-family: inherit;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.2);
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.1rem;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            display: block;
+            margin: 30px auto 0;
+            font-weight: 600;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .questions-section {
+            display: none;
+        }
+
+        .question-card {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 20px;
+            border-left: 4px solid #667eea;
+        }
+
+        .question-text {
+            font-size: 1.15rem;
+            color: #333;
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 12px;
+        }
+
+        .option-label {
+            display: flex;
+            align-items: center;
+            padding: 12px 15px;
+            background: white;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .option-label:hover {
+            border-color: #667eea;
+            background: #f0f4ff;
+        }
+
+        .option-label input[type="radio"] {
+            margin-right: 12px;
+            accent-color: #667eea;
+        }
+
+        .option-label.selected {
+            border-color: #667eea;
+            background: #e8ecff;
+        }
+
+        .result-section {
+            display: none;
+        }
+
+        .result-box {
+            background: #f8f9fa;
+            border: 2px solid #667eea;
+            border-radius: 12px;
+            padding: 25px;
+            margin-top: 20px;
+        }
+
+        .result-title {
+            font-size: 1.2rem;
+            color: #667eea;
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+
+        .prompt-output {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.95rem;
+            line-height: 1.6;
+            color: #333;
+            white-space: pre-wrap;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .copy-btn {
+            background: #28a745;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            font-size: 1rem;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-top: 15px;
+            transition: background 0.2s;
+        }
+
+        .copy-btn:hover {
+            background: #218838;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        @media (max-width: 600px) {
+            h1 {
+                font-size: 1.8rem;
+            }
+            
+            .card {
+                padding: 25px;
+            }
+
+            .options-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🚀 AI Prompt Generator</h1>
+        <p class="subtitle">Создайте идеальный промпт для генерации вашего сайта в AI-генераторе</p>
+
+        <div class="card input-section" id="inputSection">
+            <label for="siteDescription">Опишите сайт, который вы хотите создать:</label>
+            <textarea 
+                id="siteDescription" 
+                placeholder="Например: Мне нужен интернет-магазин по продаже экологически чистых товаров для дома..."
+            ></textarea>
+            <button class="btn" onclick="generateQuestions()">Продолжить →</button>
+        </div>
+
+        <div class="card questions-section" id="questionsSection">
+            <h2 style="margin-bottom: 25px; color: #333;">Уточняющие вопросы:</h2>
+            <div id="questionsContainer"></div>
+            <button class="btn" onclick="generatePrompt()">Ответить и получить промпт</button>
+        </div>
+
+        <div class="card result-section" id="resultSection">
+            <h2 style="color: #333; margin-bottom: 20px;">Ваш готовый промпт:</h2>
+            <div class="result-box">
+                <div class="result-title">📋 Скопируйте этот промпт в AI-генератор сайтов:</div>
+                <div class="prompt-output" id="promptOutput"></div>
+                <button class="copy-btn" onclick="copyToClipboard()">📋 Копировать промпт</button>
+            </div>
+            <button class="btn" onclick="restart()" style="margin-top: 20px; background: #6c757d;">Начать заново</button>
+        </div>
+    </div>
+
+    <script>
+        let userAnswers = {};
+        let generatedQuestions = [];
+
+        const questionTemplates = [
+            {
+                category: 'type',
+                question: 'Какой тип сайта вам нужен?',
+                options: ['Интернет-магазин', 'Лендинг', 'Корпоративный сайт', 'Блог', 'Портфолио', 'Новостной сайт', 'Образовательная платформа', 'Другое']
+            },
+            {
+                category: 'audience',
+                question: 'Кто ваша целевая аудитория?',
+                options: ['Молодежь (18-25)', 'Взрослые (26-40)', 'Средний возраст (41-55)', 'Пожилая аудитория (55+)', 'B2B клиенты', 'B2C клиенты', 'Международная аудитория', 'Локальная аудитория']
+            },
+            {
+                category: 'style',
+                question: 'Какой стиль дизайна предпочитаете?',
+                options: ['Минимализм', 'Корпоративный', 'Креативный', 'Ретро/Винтаж', 'Футуристичный', 'Эко-стиль', 'Люкс/Премиум', 'Яркий и красочный']
+            },
+            {
+                category: 'colors',
+                question: 'Предпочтения по цветовой гамме?',
+                options: ['Светлая тема', 'Темная тема', 'Пастельные тона', 'Яркие контрасты', 'Монохром', 'Натуральные цвета', 'Неоновые акценты', 'Без предпочтений']
+            },
+            {
+                category: 'features',
+                question: 'Какие ключевые функции необходимы?',
+                options: ['Онлайн-оплата', 'Личный кабинет', 'Чат/Поддержка', 'Галерея работ', 'Отзывы клиентов', 'Блог/Новости', 'Калькулятор услуг', 'Интеграция с соцсетями']
+            },
+            {
+                category: 'pages',
+                question: 'Сколько примерно страниц потребуется?',
+                options: ['1 страница (лендинг)', '2-5 страниц', '6-10 страниц', '11-20 страниц', 'Более 20 страниц', 'Динамическое количество', 'Не уверен', 'Много страниц с каталогом']
+            },
+            {
+                category: 'mobile',
+                question: 'Приоритет по устройствам?',
+                options: ['Mobile-first (в первую очередь мобильные)', 'Desktop-first (в первую очередь десктоп)', 'Адаптивный дизайн', 'PWA приложение', 'AMP страницы', 'Без разницы', 'Планшетная версия важна', 'Все устройства одинаково']
+            },
+            {
+                category: 'content',
+                question: 'Кто будет предоставлять контент?',
+                options: ['У меня есть весь контент', 'Нужна помощь с текстами', 'Нужны стоковые изображения', 'Нужен копирайтинг', 'Есть логотип и брендбук', 'Нужно всё с нуля', 'Частично есть контент', 'Контент будет добавляться позже']
+            },
+            {
+                category: 'timeline',
+                question: 'Желаемые сроки запуска?',
+                options: ['Как можно скорее', '1-2 недели', '1 месяц', '2-3 месяца', 'Гибкий срок', 'Есть дедлайн', 'В процессе разработки', 'Пока только концепт']
+            },
+            {
+                category: 'budget',
+                question: 'Ориентировочный бюджет?',
+                options: ['Минимальный бюджет', 'Средний бюджет', 'Выше среднего', 'Премиум бюджет', 'Готов инвестировать в качество', 'Нужно оптимальное соотношение', 'Бюджет не определен', 'Важен результат, а не цена']
+            }
+        ];
+
+        function generateQuestions() {
+            const description = document.getElementById('siteDescription').value.trim();
+            
+            if (!description) {
+                alert('Пожалуйста, опишите ваш сайт перед продолжением');
+                return;
+            }
+
+            const lowerDesc = description.toLowerCase();
+            const selectedQuestions = [];
+
+            selectedQuestions.push(questionTemplates[0]);
+
+            if (lowerDesc.includes('магазин') || lowerDesc.includes('продаж') || lowerDesc.includes('товар') || lowerDesc.includes('купить')) {
+                selectedQuestions.push(questionTemplates[4]);
+            }
+
+            if (lowerDesc.includes('бизнес') || lowerDesc.includes('компания') || lowerDesc.includes('корпоратив')) {
+                selectedQuestions.push(questionTemplates[1]);
+            }
+
+            selectedQuestions.push(questionTemplates[2]);
+            selectedQuestions.push(questionTemplates[3]);
+            selectedQuestions.push(questionTemplates[5]);
+            selectedQuestions.push(questionTemplates[6]);
+            selectedQuestions.push(questionTemplates[7]);
+
+            if (lowerDesc.includes('срочно') || lowerDesc.includes('быстро') || lowerDesc.includes('скорее')) {
+                selectedQuestions.push(questionTemplates[8]);
+            }
+
+            selectedQuestions.push(questionTemplates[9]);
+
+            generatedQuestions = selectedQuestions.slice(0, 10);
+
+            renderQuestions();
+
+            document.getElementById('inputSection').classList.add('hidden');
+            document.getElementById('questionsSection').style.display = 'block';
+        }
+
+        function renderQuestions() {
+            const container = document.getElementById('questionsContainer');
+            container.innerHTML = '';
+
+            generatedQuestions.forEach(function(q, index) {
+                const questionCard = document.createElement('div');
+                questionCard.className = 'question-card';
+                
+                const questionText = document.createElement('div');
+                questionText.className = 'question-text';
+                questionText.textContent = (index + 1) + '. ' + q.question;
+                questionCard.appendChild(questionText);
+
+                const optionsGrid = document.createElement('div');
+                optionsGrid.className = 'options-grid';
+
+                q.options.forEach(function(option) {
+                    const optionLabel = document.createElement('label');
+                    optionLabel.className = 'option-label';
+                    
+                    const radio = document.createElement('input');
+                    radio.type = 'radio';
+                    radio.name = 'question_' + q.category;
+                    radio.value = option;
+                    radio.onchange = function() { handleOptionSelect(q.category, option, optionLabel); };
+                    
+                    const optionText = document.createElement('span');
+                    optionText.textContent = option;
+
+                    optionLabel.appendChild(radio);
+                    optionLabel.appendChild(optionText);
+                    optionsGrid.appendChild(optionLabel);
+                });
+
+                questionCard.appendChild(optionsGrid);
+                container.appendChild(questionCard);
+            });
+        }
+
+        function handleOptionSelect(category, value, labelElement) {
+            userAnswers[category] = value;
+            
+            var inputs = document.querySelectorAll('input[name="question_' + category + '"]');
+            for (var i = 0; i < inputs.length; i++) {
+                inputs[i].parentElement.classList.remove('selected');
+            }
+            labelElement.classList.add('selected');
+        }
+
+        function generatePrompt() {
+            const description = document.getElementById('siteDescription').value.trim();
+            
+            const answeredCount = Object.keys(userAnswers).length;
+            if (answeredCount < 3) {
+                if (!confirm('Вы ответили менее чем на 3 вопроса. Продолжить без всех ответов?')) {
+                    return;
+                }
+            }
+
+            let prompt = 'Создай профессиональный сайт на основе следующего описания:\n\n';
+            prompt += '📝 ОСНОВНОЕ ОПИСАНИЕ:\n' + description + '\n\n';
+            
+            if (Object.keys(userAnswers).length > 0) {
+                prompt += '🎯 ДЕТАЛИЗАЦИЯ ТРЕБОВАНИЙ:\n\n';
+                
+                generatedQuestions.forEach(function(q) {
+                    if (userAnswers[q.category]) {
+                        prompt += '• ' + q.question + ': ' + userAnswers[q.category] + '\n';
+                    }
+                });
+            }
+
+            prompt += '\n✨ ТРЕБОВАНИЯ К РЕЗУЛЬТАТУ:\n';
+            prompt += '- Современный, адаптивный дизайн\n';
+            prompt += '- Чистый и оптимизированный код\n';
+            prompt += '- Удобная навигация и UX\n';
+            prompt += '- SEO-оптимизация базовая\n';
+            prompt += '- Быстрая загрузка страниц';
+
+            document.getElementById('promptOutput').textContent = prompt;
+            document.getElementById('questionsSection').style.display = 'none';
+            document.getElementById('resultSection').style.display = 'block';
+        }
+
+        function copyToClipboard() {
+            const promptText = document.getElementById('promptOutput').textContent;
+            navigator.clipboard.writeText(promptText).then(function() {
+                const btn = document.querySelector('.copy-btn');
+                const originalText = btn.textContent;
+                btn.textContent = '✅ Скопировано!';
+                setTimeout(function() {
+                    btn.textContent = originalText;
+                }, 2000);
+            }).catch(function(err) {
+                alert('Ошибка копирования. Пожалуйста, скопируйте вручную.');
+            });
+        }
+
+        function restart() {
+            userAnswers = {};
+            generatedQuestions = [];
+            document.getElementById('siteDescription').value = '';
+            document.getElementById('resultSection').style.display = 'none';
+            document.getElementById('questionsSection').style.display = 'none';
+            document.getElementById('inputSection').classList.remove('hidden');
+        }
+    </script>
+</body>
+</html>
